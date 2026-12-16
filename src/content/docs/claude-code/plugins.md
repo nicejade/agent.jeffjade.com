@@ -143,6 +143,8 @@ cd ~/.claude/skills/gstack && ./setup
 4. `plugin install name@marketplace-id`，scope 选 User / Project / Local。
 5. 在 PR 中 review「Will install」权限与 Context cost。
 
+插件写完后，用 [Plugin Evals](/claude-code/plugin-evals/) 检查自然表述下会不会触发，以及相对无插件基线有没有分数提升。文件语法仍用 `claude plugin validate`。
+
 与 [团队 Skill 实战](/claude-code/skills-team-playbook/) 衔接：成熟 Skill 可打包进 Plugin 再分发。
 
 ---

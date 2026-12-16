@@ -14,6 +14,8 @@ This site teaches software engineers how to use AI agents productively and safel
 - https://agent.jeffjade.com/claude-code/installation-setup/ - Installation and configuration.
 - https://agent.jeffjade.com/claude-code/slash-commands/ - Slash commands reference and daily workflow.
 - https://agent.jeffjade.com/claude-code/plan-mode/ - Plan Mode workflow.
+- https://agent.jeffjade.com/claude-code/prompt-engineering/ - How to state outcome, scope, and acceptance for a Claude Code task.
+- https://agent.jeffjade.com/claude-code/invoke-model-capabilities/ - Short prompts that name an existing thinking procedure.
 - https://agent.jeffjade.com/claude-code/complete-workflow/ - End-to-end practical workflow.
 - https://agent.jeffjade.com/hermes-agent/ - Hermes Agent guide landing and chapter catalog.
 - https://agent.jeffjade.com/hermes-agent/what-is-hermes-agent/ - What Hermes Agent is and closed learning loop.

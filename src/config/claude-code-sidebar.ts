@@ -62,6 +62,7 @@ export const claudeCodeSidebar = [
     label: '第七部分 · 实战与最佳实践',
     items: [
       { label: '提示工程秘诀', link: '/claude-code/prompt-engineering/' },
+      { label: '思维方法调用', link: '/claude-code/invoke-model-capabilities/' },
       { label: '完整实战工作流', link: '/claude-code/complete-workflow/' },
       { label: '上下文管理与多代理', link: '/claude-code/context-management/' },
       { label: '生态深度集成', link: '/claude-code/ecosystem-integration/' },
@@ -88,6 +89,7 @@ export const claudeCodeSidebar = [
       { label: '沙箱隔离机制', link: '/claude-code/sandboxing/' },
       { label: '安全边界与权限心智', link: '/claude-code/security-permissions/' },
       { label: '测试驱动与质量保障', link: '/claude-code/tdd-quality/' },
+      { label: 'Plugin Evals', link: '/claude-code/plugin-evals/' },
       { label: '团队与组织级落地', link: '/claude-code/team-organization/' },
       { label: '心智模型迁移', link: '/claude-code/mental-model-migration/' },
     ],

@@ -195,4 +195,4 @@ jobs:
 
 ---
 
-下一章：[团队与组织级落地](/claude-code/team-organization/)——Managed CLAUDE.md 治理、PR 透明度与新成员 onboarding。
+下一章：[Plugin Evals](/claude-code/plugin-evals/)：用 `claude plugin eval` 测量插件会不会被触发、相对无插件基线有没有提升，并把 with 臂分数接进 CI。再读 [团队与组织级落地](/claude-code/team-organization/)。

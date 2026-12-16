@@ -7,7 +7,7 @@ sidebar:
 
 *「提示工程也学了，Plan Mode 也会切了，但真接手一个陌生 repo、修一个红 CI、或从零加功能时，仍不知道先开口说什么、在哪一步停。」*
 
-上一章 [提示工程](/claude-code/prompt-engineering/) 讲的是**怎么说**；本章讲的是**按什么顺序做**。同一套 [代理循环](/claude-code/agent-loop/) 在不同任务里，入口提示、权限模式、是否开子代理、何时 commit 都不一样。
+上一章 [调用模型已有的思维方法](/claude-code/invoke-model-capabilities/) 讲的是在一次任务里点名思考步骤。[提示工程](/claude-code/prompt-engineering/) 讲的是怎样把结果、边界和验收写完整。本章讲的是**按什么顺序做**。同一套 [代理循环](/claude-code/agent-loop/) 在不同任务里，入口提示、权限模式、是否开子代理、何时 commit 都不一样。
 
 官方分任务食谱见 [Common workflows](https://code.claude.com/docs/en/common-workflows)；高层原则见 [Best practices](https://code.claude.com/docs/en/best-practices)。本章把它们串成一条你可直接照着走的实战链，并标明每步应链接的本系列章节。
 

@@ -11,7 +11,7 @@ const site = SITE_URL;
 const pageUrl = `${site}/claude-code/`;
 const title = 'Claude Code 漫游指南 | 智能体漫游';
 const description =
-  '43 章教程正文与排障速查：从 Agentic Coding 心智模型、多平台环境、代理循环与 Plan Mode，到项目记忆、Hooks / Skills / Plugins / SubAgents / Agent Teams / MCP、SDK 与 CI/CD 集成、完整实战工作流。';
+  '45 章教程正文与排障速查：从 Agentic Coding 心智模型、多平台环境、代理循环与 Plan Mode，到项目记忆、Hooks / Skills / Plugins / SubAgents / Agent Teams / MCP、SDK 与 CI/CD 集成、完整实战工作流。';
 
 const parts = [
   {
@@ -78,44 +78,46 @@ const parts = [
     title: '实战与最佳实践',
     chapters: [
       { n: 24, title: '提示工程秘诀', href: '/claude-code/prompt-engineering/' },
-      { n: 25, title: '完整实战工作流', href: '/claude-code/complete-workflow/' },
-      { n: 26, title: '上下文管理与多代理', href: '/claude-code/context-management/' },
-      { n: 27, title: '生态深度集成', href: '/claude-code/ecosystem-integration/' },
-      { n: 28, title: 'Agent SDK', href: '/claude-code/agent-sdk/' },
-      { n: 29, title: 'CI/CD 与代码审查', href: '/claude-code/ci-cd-integrations/' },
-      { n: 30, title: '远程会话与 Channels', href: '/claude-code/remote-sessions-channels/' },
-      { n: 31, title: 'Chrome 与 Web UI 测试', href: '/claude-code/chrome-browser-testing/' },
+      { n: 25, title: '思维方法调用', href: '/claude-code/invoke-model-capabilities/' },
+      { n: 26, title: '完整实战工作流', href: '/claude-code/complete-workflow/' },
+      { n: 27, title: '上下文管理与多代理', href: '/claude-code/context-management/' },
+      { n: 28, title: '生态深度集成', href: '/claude-code/ecosystem-integration/' },
+      { n: 29, title: 'Agent SDK', href: '/claude-code/agent-sdk/' },
+      { n: 30, title: 'CI/CD 与代码审查', href: '/claude-code/ci-cd-integrations/' },
+      { n: 31, title: '远程会话与 Channels', href: '/claude-code/remote-sessions-channels/' },
+      { n: 32, title: 'Chrome 与 Web UI 测试', href: '/claude-code/chrome-browser-testing/' },
     ],
   },
   {
     label: '第八部分',
     title: '反思与进阶',
     chapters: [
-      { n: 32, title: '局限性与应对', href: '/claude-code/limitations/' },
-      { n: 33, title: 'AI 时代的开发者', href: '/claude-code/reflection/' },
+      { n: 33, title: '局限性与应对', href: '/claude-code/limitations/' },
+      { n: 34, title: 'AI 时代的开发者', href: '/claude-code/reflection/' },
     ],
   },
   {
     label: '第九部分',
     title: '进阶实践',
     chapters: [
-      { n: 34, title: '/goal 与跨轮持续目标', href: '/claude-code/goal-mode/' },
-      { n: 35, title: 'Routines 与定时自动化', href: '/claude-code/routines-automation/' },
-      { n: 36, title: '调试与错误恢复', href: '/claude-code/debug-error-recovery/' },
-      { n: 37, title: 'Token 成本经济学', href: '/claude-code/token-economics/' },
-      { n: 38, title: '沙箱隔离机制', href: '/claude-code/sandboxing/' },
-      { n: 39, title: '安全边界与权限', href: '/claude-code/security-permissions/' },
-      { n: 40, title: '测试驱动与质量保障', href: '/claude-code/tdd-quality/' },
-      { n: 41, title: '团队与组织级落地', href: '/claude-code/team-organization/' },
-      { n: 42, title: '心智模型迁移', href: '/claude-code/mental-model-migration/' },
+      { n: 35, title: '/goal 与跨轮持续目标', href: '/claude-code/goal-mode/' },
+      { n: 36, title: 'Routines 与定时自动化', href: '/claude-code/routines-automation/' },
+      { n: 37, title: '调试与错误恢复', href: '/claude-code/debug-error-recovery/' },
+      { n: 38, title: 'Token 成本经济学', href: '/claude-code/token-economics/' },
+      { n: 39, title: '沙箱隔离机制', href: '/claude-code/sandboxing/' },
+      { n: 40, title: '安全边界与权限', href: '/claude-code/security-permissions/' },
+      { n: 41, title: '测试驱动与质量保障', href: '/claude-code/tdd-quality/' },
+      { n: 42, title: 'Plugin Evals', href: '/claude-code/plugin-evals/' },
+      { n: 43, title: '团队与组织级落地', href: '/claude-code/team-organization/' },
+      { n: 44, title: '心智模型迁移', href: '/claude-code/mental-model-migration/' },
     ],
   },
   {
     label: '第十部分',
     title: '排障速查',
     chapters: [
-      { n: 43, title: 'CLI 与配置查阅', href: '/claude-code/cli-and-settings-reference/' },
-      { n: 44, title: '常见问题排查', href: '/claude-code/troubleshooting-faq/' },
+      { n: 45, title: 'CLI 与配置查阅', href: '/claude-code/cli-and-settings-reference/' },
+      { n: 46, title: '常见问题排查', href: '/claude-code/troubleshooting-faq/' },
     ],
   },
 ];
@@ -181,7 +183,7 @@ const hermesGuide = {
       <main id="main-content">
         <section class="hero hero-guide" aria-labelledby="hero-title">
           <div class="hero-copy">
-            <p class="eyebrow">Claude Code · 43 章 + 排障</p>
+            <p class="eyebrow">Claude Code · 45 章 + 排障</p>
             <h1 id="hero-title">系统掌握 <span>Claude Code</span></h1>
             <p class="hero-lede">
               这不是聊天教程，而是一份面向工程师的 Agentic Coding 指南：多平台环境、代理循环与 Plan Mode、项目记忆、Hooks / Skills / Plugins / SubAgents / Agent Teams / MCP、Agent SDK 与 CI/CD 集成，再到组织落地与排障速查。
@@ -212,7 +214,7 @@ const hermesGuide = {
 
         <section class="metric-strip" aria-label="指南概览">
           <div class="metric">
-            <strong>43</strong>
+            <strong>45</strong>
             <span>章教程正文 + 排障速查</span>
           </div>
           <div class="metric">

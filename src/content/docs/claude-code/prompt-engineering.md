@@ -287,7 +287,7 @@ CLI 会注入文件内容，比「请读 package.json」可靠。多文件：`@s
 不要问泛泛的问题，聚焦我可能没想到的难点。采访结束后把完整 spec 写到 SPEC.md。
 ```
 
-spec 写好后，**新开一个会话**专门实现，主上下文只服务执行，spec 文件作锚点。
+spec 写好后，**新开一个会话**专门实现，主上下文只服务执行，spec 文件作锚点。点名其他思考步骤的短指令，见 [调用模型已有的思维方法](/claude-code/invoke-model-capabilities/)。
 
 ---
 
@@ -436,4 +436,4 @@ spec 写好后，**新开一个会话**专门实现，主上下文只服务执�
 
 ---
 
-上一章：[上下文管理与多代理架构](/claude-code/context-management/) · 下一章：[完整实战工作流](/claude-code/complete-workflow/)——把本章方法论落到代码理解、调试、重构、新功能与协作提交的端到端路径上。
+上一章：[上下文管理与多代理架构](/claude-code/context-management/) · 下一章：[调用模型已有的思维方法](/claude-code/invoke-model-capabilities/)——在任务里点名思考步骤：先澄清、重定义问题、约束改动，再做审查与验证。
