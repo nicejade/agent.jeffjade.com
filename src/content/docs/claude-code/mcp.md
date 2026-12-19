@@ -340,6 +340,98 @@ MCP Server 暴露的 Prompts 会出现在 `/` 命令菜单中：
 
 ---
 
+## MCP 分发 Skills（v2.1.353 正式可用）
+
+前面看到，MCP Server 能暴露 Tools、Resources、Prompts 三类原语。通过 **Skills over MCP**，服务器还可以在工具之外提供 [Skills](/claude-code/skills/)：接入一个服务器，就同时拿到它的操作能力和配套的操作流程。官方文档见 [Use skills from MCP servers](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers)。
+
+官方 [CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) 从 v2.1.332 起将这项能力标注为 Beta，并在 v2.1.353 宣布 MCP 服务器分发的 Skills 正式可用（GA）。
+
+### 适用范围
+
+- **来源**：claude.ai 连接器、你用 `claude mcp add` 或 `.mcp.json` 添加的服务器，以及插件提供的服务器。自建服务器要分发 Skills，需要实现 MCP 的 [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview)。
+- **版本**：MCP Skills 需要 Claude Code v2.1.331 或更高版本；来自 claude.ai 连接器的 Skills 需要 v2.1.347 或更高版本。
+- **开关状态**：用 `/login` 登录 Pro、Max、Ultra 套餐时默认开启。Team、Enterprise 套餐目前默认关闭，需组织开启；官方说明 2027 年 1 月 21 日起，Team、Enterprise 将默认开启。Bedrock 等云厂商环境下默认关闭，需管理员在 managed settings 中把 `disableDirectMcpSkills` 设为 `false`。
+- **不支持的场景**：`claude -p`、GitHub Actions 与 Agent SDK 等，完整列表见官方文档的 [Where MCP skills are supported](https://code.claude.com/docs/en/mcp#where-mcp-skills-are-supported)。
+
+### 查找与调用
+
+在终端、VS Code 或 Desktop 的 Code 标签页输入 `/`，即可看到服务器提供的 Skills；终端和 VS Code 中也可以运行 `/skills`。Skill 名称格式为 `<服务器名>:<技能名>`。例如名为 `docs` 的服务器提供了 `pdf` 技能：
+
+```text
+/docs:pdf report.pdf
+```
+
+连接器和插件提供的服务器会带前缀，例如连接器 Docs 在终端中显示为 `claude_ai_Docs:pdf`。
+
+### 审批与权限规则
+
+模型加载 MCP Skill 时，在 Manual 或 `acceptEdits` 模式下会弹出确认；终端中若出现 **Allow this version**，选中后在该 Skill 文件变化前不再重复确认，撤销时在 `/permissions` 中删除对应规则。以服务器 `docs` 为例：
+
+| 目的 | 写入 | 规则 |
+|------|------|------|
+| 屏蔽它的 Skills（包括手动输入的命令） | `deny` | `Skill(mcp__docs__*)` |
+| 只屏蔽其中的 `pdf` 技能 | `deny` | `Skill(docs:pdf)` |
+| 屏蔽它的 Skills 和工具 | `deny` | `mcp__docs` |
+| 每次加载都先询问 | `ask` | `Skill(mcp__docs__*)` |
+
+**安全提示**：官方提醒，Skills 可以引导模型运行代码，而服务器随时可能修改 Skills，只接入你信任的服务器。Anthropic 只扫描部分连接器的 Skills，用 `claude mcp add` 添加的服务器不在扫描范围内。参数级的 MCP 权限规则见 [安全边界与权限心智 · MCP 单参数级规则](/claude-code/security-permissions/#mcp-单参数级-deny--ask-规则)。
+
+### 与本地 Skills、Plugin Skills 的分工
+
+| 方式 | Skills 放在哪 | 适合 |
+|------|---------------|------|
+| 项目或个人 Skills | `.claude/skills/`、`~/.claude/skills/` | 团队自己的流程，随仓库 review |
+| [Plugin](/claude-code/plugins/) Skills | 插件包，经 marketplace 安装 | 对所有用户内容相同的流程 |
+| MCP Skills | MCP Server 端 | 内容取决于用户在该服务中的账号、组织、角色或设置 |
+
+官方建议同一个 Skill 只放在插件或服务器其中一处，否则可能重复出现，例如同时看到 `my-plugin:pdf` 与 `docs:pdf`。另外，插件 Skill 可用的 `allowed-tools` 字段和 `!` 命令，在 MCP Skill 中不可用。
+
+---
+
+## MCP 事件订阅（v2.1.349 Beta）
+
+MCP 工具由模型**主动调用**。MCP 事件走相反方向：已连接的服务器提供事件，例如一次构建完成，模型可以订阅其中一个事件，在事件到达时开始工作。官方文档见 [Subscribe to events from an MCP server](https://code.claude.com/docs/en/mcp#subscribe-to-events-from-an-mcp-server)。
+
+v2.1.349 加入了这项能力，在 Pro、Max、Ultra 上是需要手动开启的 Beta。官方标注为 public beta，行为可能变化。
+
+### 开启条件
+
+| 条件 | 要求 |
+|------|------|
+| 版本 | Claude Code v2.1.345 或更高版本 |
+| 账号 | 以 claude.ai 登录的 Pro、Max 或 Ultra 套餐 |
+| 会话 | 本地交互式终端会话，且关闭 Code Mode |
+| 连接 | 不经过 LLM 网关，并开启 feature flag 拉取 |
+| 服务器 | 支持协议版本 2026-07-28 的 HTTP 或 stdio 服务器，通过 `claude mcp add` 或 `.mcp.json` 添加；claude.ai 连接器暂不支持 |
+
+`bypassPermissions` 和 `dontAsk` 等权限模式下无法订阅。
+
+### 订阅与取消
+
+用环境变量开启后启动：
+
+```bash
+CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS=1 claude
+```
+
+先问模型它可以订阅哪些 MCP 事件，再指定其中一个，例如 `Subscribe to build.finished for the main branch`，并批准权限提示。如果模型没有可用于事件的工具，先核对上表条件；条件都满足时，再设 `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=0` 关闭 Code Mode 并重新开始会话。
+
+取消订阅：让模型停止订阅，或运行 `/tasks`，选中该订阅后按 `x`。退出 Claude Code 或运行 `/clear` 也会结束订阅。
+
+**安全提示**：只订阅你信任的服务器的事件。事件内容可能包含他人写入、用来操纵模型的文字，也就是[提示注入](https://code.claude.com/docs/en/security#protect-against-prompt-injection)；你离开时，模型可能按当前权限根据事件采取行动。
+
+### 与 Channels、Hooks 的分工
+
+| 机制 | 事件从哪来 | 谁决定接收 | 状态 |
+|------|-----------|-----------|------|
+| [Channels](/claude-code/remote-sessions-channels/) | Channel 服务器把 Telegram、Discord 消息或 webhook 事件推入会话 | 服务器推送，靠 sender 白名单控制来源 | 见 Channels 章 |
+| MCP 事件订阅 | 已连接的 MCP Server 提供的事件 | 模型订阅指定事件 | Beta，需手动开启 |
+| [Hooks](/claude-code/hooks/) | Claude Code 自身的生命周期节点 | 你预先配置的脚本或 `mcp_tool` handler | 稳定 |
+
+Channels 适合把聊天和告警接入会话；MCP 事件订阅适合等待某个外部系统的状态变化后再继续工作；Hooks 适合在固定节点执行确定的检查。
+
+---
+
 ## 工具搜索：控制上下文占用
 
 较早的 Claude Code 会在会话启动时加载**所有** MCP 工具定义，每多一个服务器就多占一截上下文。Tool Search（工具搜索）改变了这一点：启动时只记录工具名和描述摘要，模型需要时才实时检索完整定义。
@@ -521,6 +613,7 @@ MCP Server 有权执行命令、访问文件、发起网络请求。需要保持
 - [ ] 执行过 `/mcp` 查看服务器状态
 - [ ] 理解 `--scope` 三个选项的区别与适用场景
 - [ ] 能说出 MCP 与 Skills、Hooks 各解决什么问题
+- [ ] 能说出 MCP Skills 的名称格式，以及 MCP 事件订阅与 Channels 的区别
 - [ ] 知道生产数据库连接应该用什么权限策略
 
 ---

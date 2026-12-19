@@ -110,6 +110,8 @@ GitHub Actions、`@claude`、GitLab、`claude -p` 与多代理 Code Review 的�
 
 开发者跑 `/status` 可看到是否加载 **Enterprise managed settings** 及来源 `(remote)`、`(file)`、`(plist)` 等。
 
+团队自建 Skill、组织 Plugin，以及一份流程如何适配 Codex CLI、Cursor 等多种编程 Agent，见 [团队 Skill 实战 · 跨工具实战](/claude-code/skills-team-playbook/#跨工具实战一份源文件适配多端与按角色分工)。
+
 ---
 
 ## 企业部署与管理员

@@ -88,7 +88,13 @@ OS 层隔离见 [沙箱隔离机制](/claude-code/sandboxing/)，不要与 permi
       "Bash(rm -rf *)",
       "Edit(.env*)",
       "Edit(**/secrets/**)",
-      "Write(./production/**)"
+      "Write(./production/**)",
+      "mcp__github__create_pull_request(repo:acme*)",
+      "mcp__github__merge_pull_request"
+    ],
+    "ask": [
+      "mcp__github__create_pull_request(repo:*)",
+      "mcp__sentry__*"
     ],
     "allow": [
       "Bash(pnpm test *)",
@@ -96,11 +102,74 @@ OS 层隔离见 [沙箱隔离机制](/claude-code/sandboxing/)，不要与 permi
       "Bash(git status)",
       "Bash(git diff *)"
     ]
+  },
+  "sandbox": {
+    "network": {
+      "allowLocalPorts": [3000, 5432]
+    }
   }
 }
 ```
 
-提交前应与改 CI workflow 同级 review：恶意 PR 可借宽 allow 外泄数据。
+提交前应与改 CI workflow 同级 review：恶意 PR 可借宽 allow 外泄数据。示例中新增的带括号 `mcp__` 规则与 `ask` 列表、`sandbox.network.allowLocalPorts`，见下面几节。
+
+### MCP 单参数级 deny / ask 规则
+
+权限规则匹配「工具名 + 参数模式」。官方 [CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) 记录，**v2.1.352** 起，settings 文件支持对 **MCP 工具的单个参数**写 `deny` 或 `ask` 规则，例如：
+
+```text
+mcp__github__create_pull_request(repo:acme*)
+```
+
+含义：当模型调用 `mcp__github__create_pull_request`，且顶层参数 `repo` 的值匹配 `acme*` 时，这条规则生效。官方 [Match by input parameter](https://code.claude.com/docs/en/permissions#match-by-input-parameter) 给出的参数匹配规则如下：
+
+- 参数名必须是工具输入的**顶层字段**，对象或数组里的嵌套字段不能匹配。
+- 每条规则只写一个参数；要同时约束两个参数，拆成两条规则。
+- 值支持 `*` 通配，不带 `*` 时要求完全相等。
+- 模型没有传该参数时，规则不会匹配。
+- 参数级规则只用于 `deny` 和 `ask`。`allow` 仍按各工具自己的匹配写法。
+
+| 写法 | 作用范围 |
+|------|----------|
+| `mcp__github__create_pull_request(repo:acme*)` | 仅 `repo` 匹配 `acme*` 的调用 |
+| `mcp__github__create_pull_request` | 该工具的全部调用 |
+| `mcp__github__*` | `github` 服务器的全部工具 |
+| `mcp__*` | 所有 MCP 工具 |
+
+上面的示例在原有 deny 列表后追加了两条：`repo` 以 `acme` 开头时禁止创建 PR；合并 PR 的工具整体禁止。`ask` 列表让其他仓库的创建 PR 操作先询问，并对 Sentry 服务器的全部工具要求确认。`deny` 优先于 `ask` 与 `allow`，所以 `repo` 以 `acme` 开头的调用仍会被拒绝。
+
+**版本注意：** 本文用官方发布的二进制核对过：v2.1.351 的 `claude doctor` 会把带括号的 `mcp__` 规则列为 Invalid settings 并跳过，v2.1.353 则正常接受。使用前请升级到 **v2.1.352 或更高版本**，再用 `claude doctor` 确认没有相关的 Invalid settings 提示。截至本文撰写时，官方 permissions 文档仍写着 settings 文件会跳过带括号的 `mcp__` 规则，这段描述对应的是 v2.1.352 之前的行为。
+
+**与 MCP Skills 规则的区别：** 屏蔽服务器分发的 Skills 用 `Skill(mcp__docs__*)` 这类写法，见 [MCP 章 · MCP 分发 Skills](/claude-code/mcp/#mcp-分发-skillsv21353-正式可用)。参数级规则约束的是 MCP **工具调用**。
+
+### macOS 沙箱：`sandbox.network.allowLocalPorts`
+
+官方 CHANGELOG 记录，v2.1.352 新增 `sandbox.network.allowLocalPorts`，让 **macOS** 上的沙箱命令连接指定的本机端口。本文用官方 v2.1.353 的 `claude doctor` 校验过类型：它是**数字数组**，写成字符串数组、布尔值或单个数字都会报 Invalid settings。
+
+```json
+{
+  "sandbox": {
+    "network": {
+      "allowLocalPorts": [3000, 5432]
+    }
+  }
+}
+```
+
+与已有的 `sandbox.network.allowLocalBinding` 对比：
+
+| 配置键 | 官方说明的作用 |
+|--------|----------------|
+| `allowLocalBinding` | macOS 上允许沙箱命令监听端口，并连接 localhost 的任意端口 |
+| `allowLocalPorts` | macOS 上只允许沙箱命令直接连接列出的 localhost TCP 端口 |
+
+Claude Code 内置的配置项说明还指出：`allowLocalPorts` 不允许绑定或接受连接；监听该端口的程序运行在沙箱之外，沙箱不会过滤它替沙箱命令执行的操作；把本机地址写进 `network.deniedDomains` 会关闭对应端口。在 `strictAllowlist`、`allowManagedDomainsOnly` 或 managed 设置把 `allowLocalBinding` 设为 `false` 时，只读取 managed settings 中的值。
+
+只需要访问本机数据库或 dev server 时，用 `allowLocalPorts` 列出具体端口，比打开 `allowLocalBinding` 的范围更小。沙箱本身的机制见 [沙箱隔离机制](/claude-code/sandboxing/)。
+
+### 快捷拒绝：`ctrl+x d`
+
+官方 CHANGELOG 记录，v2.1.353 新增 **`ctrl+x d`**：拒绝被拦截的网站或命令，并继续到下一条提示。适合你已经确认这次该拒绝、希望会话马上往下走的时候。
 
 ### 与 Hooks 的分工
 
@@ -194,10 +263,12 @@ GitHub Actions 跑 `claude -p` 时，应用**最小权限** secrets、只读默�
 2. 为什么「对话里说不要改 .env」不够？  
 3. 沙箱里仍建议配置 deny 吗？  
 4. 你们团队哪三类操作必须人工点头的？
+5. `allowLocalPorts` 和 `allowLocalBinding` 的区别是什么？
 
 自检清单：
 
 - [ ] 本机或仓库至少有一条 `permissions.deny`  
+- [ ] 需要细化 MCP 权限时，写过一条带参数的 `mcp__...(...)` 规则，并用 `claude doctor` 确认生效  
 - [ ] 未在宿主机日常开发中长期使用 `--dangerously-skip-permissions`  
 - [ ] 知道 `/permissions` 与 `/status` 如何查看规则来源  
 - [ ] 合并前习惯人眼过 `/diff`，不只信 Agent 摘要  
